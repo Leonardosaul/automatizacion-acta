@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1"
+        >
+
+        <title>
+            {% block title %}Teleticket{% endblock %}
+        </title>
+
+        <link
+            rel="stylesheet"
+            href="/static/vendor/bootstrap/css/bootstrap.min.css"
+        >
+
+        <link
+            rel="stylesheet"
+            href="/static/vendor/mdi/css/materialdesignicons.min.css"
+        >
+
+        {% block css %}{% endblock %}
+    </head>
+
+    <body>
+
+        {% block content %}{% endblock %}
+
+        <script src="/static/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+        {% block js %}{% endblock %}
+
+    </body>
+</html>

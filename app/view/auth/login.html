@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}
+Iniciar sesión | Teleticket
+{% endblock %}
+
+{% block css %}
+<link
+    rel="stylesheet"
+    href="/static/css/login.css"
+>
+{% endblock %}
+
+{% block content %}
+
+<main class="login-page">
+
+    <section class="login-card">
+
+        <div class="login-card__brand">
+
+            <div class="login-card__logo">
+                <i class="mdi mdi-ticket-confirmation-outline"></i>
+            </div>
+
+            <h1 class="login-card__title">
+                TELETICKET
+            </h1>
+
+            <p class="login-card__subtitle">
+                SISTEMA DE CONTROL DE ACTAS
+            </p>
+
+            <div class="login-card__divider"></div>
+
+            <p class="login-card__description">
+                Inicia sesión para acceder al sistema
+            </p>
+
+        </div>
+
+        <form id="login-form" class="login-form">
+
+            <div class="mb-3">
+
+                <label
+                    for="username"
+                    class="form-label login-form__label"
+                >
+                    USUARIO
+                </label>
+
+                <div class="login-form__input">
+
+                    <i class="mdi mdi-account-outline"></i>
+
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        class="form-control"
+                        placeholder="Ingrese su usuario"
+                        autocomplete="username"
+                    >
+
+                </div>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label
+                    for="password"
+                    class="form-label login-form__label"
+                >
+                    CONTRASEÑA
+                </label>
+
+                <div class="login-form__input">
+
+                    <i class="mdi mdi-form-textbox-password"></i>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        class="form-control"
+                        placeholder="Ingrese su contraseña"
+                        autocomplete="current-password"
+                    >
+
+                </div>
+
+            </div>
+
+            <div
+                id="login-error"
+                class="alert alert-danger d-none"
+                role="alert"
+            ></div>
+
+            <button
+                id="login-button"
+                type="submit"
+                class="btn btn-primary login-form__submit"
+            >
+                INICIAR SESIÓN
+            </button>
+
+        </form>
+
+        <footer class="login-card__footer">
+            V1.0.0
+        </footer>
+
+    </section>
+
+</main>
+
+{% endblock %}
+
+{% block js %}
+<script src="/static/js/login.js"></script>
+{% endblock %}
