@@ -13,3 +13,6 @@ class LoginRequest(BaseModel):
 
 class LoginResponse(BaseModel):
     message: str
+
+class LogoutResponse(BaseModel):
+    message: str

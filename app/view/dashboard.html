@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}
+Dashboard | Teleticket
+{% endblock %}
+
+{% block css %}
+<link
+    rel="stylesheet"
+    href="/static/css/dashboard.css"
+>
+{% endblock %}
+
+{% block content %}
+
+<header class="app-header">
+
+    <div class="app-header__brand">
+
+        <div class="app-header__logo">
+            <i class="mdi mdi-ticket-confirmation-outline"></i>
+        </div>
+
+        <span class="app-header__title">
+            TELETICKET
+        </span>
+
+        <span class="app-header__separator"></span>
+
+        <span class="app-header__subtitle">
+            Control de Actas
+        </span>
+
+    </div>
+
+    <div class="dropdown">
+
+        <button
+            type="button"
+            class="app-header__user"
+            data-bs-toggle="dropdown"
+            aria-expanded="false"
+        >
+
+            <span class="app-header__user-icon">
+                <i class="mdi mdi-account-outline"></i>
+            </span>
+
+            <span class="app-header__user-name">
+                {{ username }}
+            </span>
+
+            <i class="mdi mdi-chevron-down app-header__user-chevron"></i>
+
+        </button>
+
+        <ul class="dropdown-menu dropdown-menu-end app-header__dropdown">
+
+            <li>
+                <button
+                    type="button"
+                    id="logout-button"
+                    class="dropdown-item app-header__logout"
+                >
+                    <i class="mdi mdi-logout"></i>
+
+                    <span>
+                        Cerrar sesión
+                    </span>
+                </button>
+            </li>
+
+        </ul>
+
+    </div>
+
+</header>
+
+
+<main class="dashboard">
+
+    <section class="request-range">
+
+        <h2 class="request-range__title">
+            RANGO DE SOLICITUDES TEAMWORK
+        </h2>
+
+        <div class="request-range__content">
+
+            <div class="request-range__field">
+
+                <label
+                    for="start-date"
+                    class="request-range__label"
+                >
+                    DESDE
+                </label>
+
+                <input
+                    type="date"
+                    id="start-date"
+                    name="start_date"
+                    class="request-range__input"
+                    value="{{ start_date.isoformat() }}"
+                >
+
+            </div>
+
+            <div class="request-range__field">
+
+                <label
+                    for="end-date"
+                    class="request-range__label"
+                >
+                    HASTA
+                </label>
+
+                <input
+                    type="date"
+                    id="end-date"
+                    name="end_date"
+                    class="request-range__input"
+                    value="{{ end_date.isoformat() }}"
+                >
+
+            </div>
+
+            <button
+                type="button"
+                id="sync-button"
+                class="btn request-range__sync"
+            >
+                <i class="mdi mdi-sync"></i>
+
+                <span>
+                    Sincronizar Pedidos
+                </span>
+            </button>
+
+        </div>
+
+    </section>
+
+</main>
+
+{% endblock %}
+
+{% block js %}
+<script src="/static/js/dashboard.js"></script>
+{% endblock %}
