@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 
-class ProcessedRequest(BaseModel):
+class ProcessedResponse(BaseModel):
     number: int
     group_id: int
     customer: str | None = None

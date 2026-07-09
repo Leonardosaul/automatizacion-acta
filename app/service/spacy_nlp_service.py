@@ -4,7 +4,7 @@ import spacy
 
 from spacy.matcher import Matcher
 
-from app.schema.processed_schema import ProcessedRequest
+from app.schema.processed_schema import ProcessedResponse
 
 nlp = spacy.load("es_core_news_sm")
 
@@ -25,14 +25,27 @@ NUMBER_WORDS = {
     "diez": 10
 }
 
-EQUIPMENT = [
-    "parlante",
-    "micrófono",
-    "microfono",
-    "laptop",
-    "proyector",
-    "drone",
-]
+EQUIPMENT = {
+    "parlante": "parlante",
+    "parlantes": "parlante",
+
+    "micrófono": "micrófono",
+    "micrófonos": "micrófono",
+    "microfono": "micrófono",
+    "microfonos": "micrófono",
+
+    "laptop": "laptop",
+    "laptops": "laptop",
+
+    "proyector": "proyector",
+    "proyectores": "proyector",
+
+    "drone": "drone",
+    "drones": "drone",
+    
+    "escaneres": "escaneres",
+    "escaner": "escaner",
+}
 
 equipment_pattern = [
     {
@@ -52,7 +65,7 @@ equipment_pattern = [
     }
 ]
 
-matcher.add("EQUIPMENT", [equipment_pattern])
+#matcher.add("EQUIPMENT", [equipment_pattern])
 
 def normalize_text(text: str) -> str:
     text = text.replace("\\", "")
@@ -78,6 +91,22 @@ def extract_field(field: str, text: str) -> str | None:
 
     return value or None
 
+def extract_request_text(text: str) -> str | None:
+    pattern = r"^Solicitud\s*:\s*(.+)$"
+
+    match = re.search(
+        pattern,
+        text,
+        re.IGNORECASE | re.MULTILINE
+    )
+
+    if not match:
+        return None
+
+    value = match.group(1).strip()
+
+    return value or None
+
 
 def parse_quantity(value: str) -> int:
     value = value.lower().strip()
@@ -94,26 +123,39 @@ def extract_equipment(text: str | None) -> list[str]:
 
     doc = nlp(text)
 
-    matches = matcher(doc)
-
     equipment_list: list[str] = []
 
-    for _, start, end in matches:
-        span = doc[start:end]
+    for index, token in enumerate(doc):
+        token_value = token.text.lower()
 
-        equipment_token = span[-1]
+        if token_value not in EQUIPMENT:
+            continue
+
+        equipment_name = EQUIPMENT[token_value]
 
         quantity = 1
 
-        for token in span[:-1]:
-            if (token.like_num or token.lower_ in NUMBER_WORDS):
-                quantity = parse_quantity(token.text)
-                break
+        if index > 0:
+            previous_token = doc[index - 1]
 
-        equipment_name = equipment_token.lemma_.lower()
+            previous_value = (
+                previous_token.text
+                .lower()
+                .strip()
+            )
+
+            if (
+                previous_token.like_num
+                or previous_value in NUMBER_WORDS
+            ):
+                quantity = parse_quantity(
+                    previous_value
+                )
 
         for _ in range(quantity):
-            equipment_list.append(equipment_name)
+            equipment_list.append(
+                equipment_name
+            )
 
     return equipment_list
 
@@ -147,8 +189,8 @@ def get_status(customer: str | None, event: str | None, equip: str | None, code_
     return "Incompleto", 0
 
 
-def process_tasklists(teamwork_data: dict) -> list[ProcessedRequest]:
-    processed_requests: list[ProcessedRequest] = []
+def process_tasklists(teamwork_data: dict) -> list[ProcessedResponse]:
+    processed_requests: list[ProcessedResponse] = []
 
     number = 1
 
@@ -165,7 +207,7 @@ def process_tasklists(teamwork_data: dict) -> list[ProcessedRequest]:
 
         event = extract_field("Evento", description)
 
-        request_text = extract_field("Solicitud", description)
+        request_text = extract_request_text(description)
 
         equipment = extract_equipment(request_text)
 
@@ -180,13 +222,13 @@ def process_tasklists(teamwork_data: dict) -> list[ProcessedRequest]:
             )
 
             processed_requests.append(
-                ProcessedRequest(
+                ProcessedResponse(
                     number=number,
                     group_id=group_id,
                     customer=customer,
                     event=event,
-                    equip=None,
-                    code_equip=None,
+                    equipment=None,
+                    equipment_code=None,
                     status_name=status_name,
                     status=status
                 )
@@ -212,13 +254,13 @@ def process_tasklists(teamwork_data: dict) -> list[ProcessedRequest]:
             )
 
             processed_requests.append(
-                ProcessedRequest(
+                ProcessedResponse(
                     number=number,
                     group_id=group_id,
                     customer=customer,
                     event=event,
-                    equip=equip,
-                    code_equip=code_equip,
+                    equipment=equip,
+                    equipment_code=code_equip,
                     status_name=status_name,
                     status=status
                 )
