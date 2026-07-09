@@ -1,0 +1,229 @@
+import re
+
+import spacy
+
+from spacy.matcher import Matcher
+
+from app.schema.processed_schema import ProcessedRequest
+
+nlp = spacy.load("es_core_news_sm")
+
+matcher = Matcher(nlp.vocab)
+
+NUMBER_WORDS = {
+    "un": 1,
+    "una": 1,
+    "uno": 1,
+    "dos": 2,
+    "tres": 3,
+    "cuatro": 4,
+    "cinco": 5,
+    "seis": 6,
+    "siete": 7,
+    "ocho": 8,
+    "nueve": 9,
+    "diez": 10
+}
+
+EQUIPMENT = [
+    "parlante",
+    "micrófono",
+    "microfono",
+    "laptop",
+    "proyector",
+    "drone",
+]
+
+equipment_pattern = [
+    {
+        "LOWER": {
+            "IN": list(NUMBER_WORDS.keys())
+        },
+        "OP": "?"
+    },
+    {
+        "LIKE_NUM": True,
+        "OP": "?"
+    },
+    {
+        "LEMMA": {
+            "IN": EQUIPMENT
+        }
+    }
+]
+
+matcher.add("EQUIPMENT", [equipment_pattern])
+
+def normalize_text(text: str) -> str:
+    text = text.replace("\\", "")
+
+    text = text.replace("*", "")
+
+    text = text.replace("\r", "")
+
+    text = re.sub(r"\n+", "\n", text)
+
+    return text.strip()
+
+
+def extract_field(field: str, text: str) -> str | None:
+    pattern = rf"^{field}\s*:?\s*(.+)$"
+
+    match = re.search(pattern, text, re.IGNORECASE | re.MULTILINE)
+
+    if not match:
+        return None
+
+    value = match.group(1).strip()
+
+    return value or None
+
+
+def parse_quantity(value: str) -> int:
+    value = value.lower().strip()
+
+    if value.isdigit():
+        return int(value)
+
+    return NUMBER_WORDS.get(value, 1)
+
+
+def extract_equipment(text: str | None) -> list[str]:
+    if not text:
+        return []
+
+    doc = nlp(text)
+
+    matches = matcher(doc)
+
+    equipment_list: list[str] = []
+
+    for _, start, end in matches:
+        span = doc[start:end]
+
+        equipment_token = span[-1]
+
+        quantity = 1
+
+        for token in span[:-1]:
+            if (token.like_num or token.lower_ in NUMBER_WORDS):
+                quantity = parse_quantity(token.text)
+                break
+
+        equipment_name = equipment_token.lemma_.lower()
+
+        for _ in range(quantity):
+            equipment_list.append(equipment_name)
+
+    return equipment_list
+
+
+def extract_codes(text: str) -> list[str]:
+    pattern = r"\b[A-Z]{2,}\s*\d{2,}\b"
+
+    codes = re.findall(pattern, text.upper())
+
+    return [
+        re.sub(
+            r"\s+",
+            " ",
+            code
+        ).strip()
+        for code in codes
+    ]
+
+
+def get_status(customer: str | None, event: str | None, equip: str | None, code_equip: str | None) -> tuple[str, int]:
+    information = [
+        customer,
+        event,
+        equip,
+        code_equip
+    ]
+
+    if all(information):
+        return "Completo", 1
+
+    return "Incompleto", 0
+
+
+def process_tasklists(teamwork_data: dict) -> list[ProcessedRequest]:
+    processed_requests: list[ProcessedRequest] = []
+
+    number = 1
+
+    tasklists = teamwork_data.get("tasklists", [])
+
+    for tasklist in tasklists:
+        group_id = tasklist.get("id")
+
+        description = tasklist.get("description", "")
+
+        description = normalize_text(description)
+
+        customer = extract_field("Cliente", description)
+
+        event = extract_field("Evento", description)
+
+        request_text = extract_field("Solicitud", description)
+
+        equipment = extract_equipment(request_text)
+
+        codes = extract_codes(description)
+
+        if not equipment:
+            status_name, status = get_status(
+                customer=customer,
+                event=event,
+                equip=None,
+                code_equip=None
+            )
+
+            processed_requests.append(
+                ProcessedRequest(
+                    number=number,
+                    group_id=group_id,
+                    customer=customer,
+                    event=event,
+                    equip=None,
+                    code_equip=None,
+                    status_name=status_name,
+                    status=status
+                )
+            )
+
+            number += 1
+
+            continue
+
+        for index, equipment_name in enumerate(equipment):
+            code_equip = None
+
+            if index < len(codes):
+                code_equip = codes[index]
+
+            equip = f"1 {equipment_name}"
+
+            status_name, status = get_status(
+                customer=customer,
+                event=event,
+                equip=equip,
+                code_equip=code_equip
+            )
+
+            processed_requests.append(
+                ProcessedRequest(
+                    number=number,
+                    group_id=group_id,
+                    customer=customer,
+                    event=event,
+                    equip=equip,
+                    code_equip=code_equip,
+                    status_name=status_name,
+                    status=status
+                )
+            )
+
+            number += 1
+
+    return processed_requests
