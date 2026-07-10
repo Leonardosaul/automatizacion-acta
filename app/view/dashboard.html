@@ -143,6 +143,208 @@ Dashboard | Teleticket
 
 </main>
 
+<section class="dashboard-content">
+
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+            <div class="summary-card summary-card-total">
+
+                <div class="summary-icon">
+                    <span id="total-requests">0</span>
+                </div>
+
+                <div>
+                    <span class="summary-title">
+                        Total Solicitudes
+                    </span>
+
+                    <span class="summary-status total-status">
+                        Encontrados
+                    </span>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="summary-card summary-card-complete">
+
+                <div class="summary-icon">
+                    <span id="complete-requests">0</span>
+                </div>
+
+                <div>
+                    <span class="summary-title">
+                        Actas Listas
+                    </span>
+
+                    <span class="summary-status complete-status">
+                        LISTO
+                    </span>
+                </div>
+
+            </div>
+        </div>
+
+
+        <div class="col-12 col-md-4">
+            <div class="summary-card summary-card-incomplete">
+
+                <div class="summary-icon">
+                    <span id="incomplete-requests">0</span>
+                </div>
+
+                <div>
+                    <span class="summary-title">
+                        Incompletas
+                    </span>
+
+                    <span class="summary-status incomplete-status">
+                        INCOMPLETO
+                    </span>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <div class="requests-workspace">
+
+        <div class="requests-table-section">
+
+            <div class="requests-table-header">
+                <h2>
+                    TABLA MAESTRA DE SOLICITUDES
+                </h2>
+
+                <span id="request-count">
+                    0 registros
+                </span>
+            </div>
+
+            <div class="requests-table-card">
+
+                <div class="requests-table-scroll">
+                    <table class="requests-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Cliente</th>
+                                <th>Evento</th>
+                                <th>Equipo</th>
+                                <th>Código</th>
+                                <th>Estado Acta</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="requests-table-body">
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <aside
+            id="patch-panel"
+            class="patch-panel"
+        >
+            <div class="patch-panel-header">
+                <div>
+                    <span class="patch-panel-label">
+                        ASISTENTE DE EDICIÓN
+                    </span>
+
+                    <h3 id="patch-customer-title">
+                        SOLICITUD
+                    </h3>
+                </div>
+
+                <button
+                    type="button"
+                    id="close-patch-panel"
+                    class="patch-close-button"
+                >
+                    <i class="mdi mdi-close"></i>
+                </button>
+            </div>
+
+            <form
+                id="patch-form"
+                class="patch-form"
+            >
+                <input
+                    type="hidden"
+                    id="patch-number"
+                >
+
+                <div class="patch-field">
+                    <label for="patch-customer">
+                        CLIENTE
+                    </label>
+
+                    <input
+                        type="text"
+                        id="patch-customer"
+                        placeholder="Ingrese el cliente"
+                    >
+                </div>
+
+                <div class="patch-field">
+                    <label for="patch-event">
+                        EVENTO
+                    </label>
+
+                    <input
+                        type="text"
+                        id="patch-event"
+                        placeholder="Ingrese el evento"
+                    >
+                </div>
+
+                <div class="patch-field">
+                    <label for="patch-equipment">
+                        EQUIPO
+                    </label>
+
+                    <input
+                        type="text"
+                        id="patch-equipment"
+                        placeholder="Ingrese el equipo"
+                    >
+                </div>
+
+                <div class="patch-field">
+                    <label for="patch-equipment-code">
+                        CÓDIGO
+                    </label>
+
+                    <input
+                        type="text"
+                        id="patch-equipment-code"
+                        placeholder="Ingrese el código"
+                    >
+                </div>
+
+                <button
+                    type="submit"
+                    class="patch-save-button"
+                >
+                    <i class="mdi mdi-content-save-outline"></i>
+
+                    Guardar y Actualizar
+                </button>
+            </form>
+        </aside>
+
+    </div>
+
+</section>
+
 {% endblock %}
 
 {% block js %}
