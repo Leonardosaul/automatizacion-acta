@@ -23,13 +23,10 @@ logoutButton.addEventListener("click", async () => {
         window.location.href = "/";
 
     } catch (error) {
-        console.error(error);
-
         logoutButton.disabled = false;
     }
 });
 
-// SINCRONIZACION DE PEDIDOS
 const syncButton = document.getElementById("sync-button");
 const startDateInput = document.getElementById("start-date");
 const endDateInput = document.getElementById("end-date");
@@ -38,14 +35,15 @@ const totalRequests = document.getElementById("total-requests");
 const completeRequests = document.getElementById("complete-requests");
 const incompleteRequests = document.getElementById("incomplete-requests");
 const requestCount = document.getElementById("request-count");
-
+const pendingRequestCount = document.getElementById("pending-request-count");
+const generateDocumentsButton = document.getElementById("bulk-action-button");
 
 syncButton.addEventListener("click", async () => {
     syncButton.disabled = true;
 
     try {
         const response = await fetch(
-            "/api/teamwork/tasklists",
+            "/api/dashboard/teamwork/tasklists",
             {
                 method: "POST",
                 headers: {
@@ -61,8 +59,6 @@ syncButton.addEventListener("click", async () => {
         const data = await response.json();
 
         if (!response.ok) {
-            console.error(data);
-
             return;
         }
 
@@ -127,6 +123,10 @@ function renderSummary(requests) {
     incompleteRequests.textContent = incomplete;
 
     requestCount.textContent =`${requests.length} registros`;
+
+    pendingRequestCount.textContent = incomplete;
+
+    generateDocumentsButton.disabled = requests.length == 0;
 }
 
 
@@ -368,4 +368,206 @@ function updateRequestStatus(request) {
 
     request.status_name = "Incompleto";
     request.status = 0;
+}
+
+// MODAL DE GENERACIÓN MASIVA
+const bulkActionButton = document.getElementById("bulk-action-button");
+const bulkModal = document.getElementById("bulk-modal");
+const bulkCancelButton = document.getElementById("bulk-cancel-button");
+const bulkProcessButton = document.getElementById("bulk-process-button");
+const bulkTotal = document.getElementById("bulk-total");
+const bulkReady = document.getElementById("bulk-ready");
+const bulkPending = document.getElementById("bulk-pending");
+const bulkModalLot = document.getElementById("bulk-modal-lot");
+
+function openBulkModal() {
+    if (!synchronizedRequests.length) {
+        return;
+    }
+
+    const total = synchronizedRequests.length;
+
+    const ready = synchronizedRequests.filter(
+        request => request.status === 1
+    ).length;
+
+    const pending = synchronizedRequests.filter(
+        request => request.status === 0
+    ).length;
+
+
+    bulkTotal.textContent = `${total} actas`;
+
+    bulkReady.textContent = ready;
+
+    bulkPending.textContent = pending;
+
+
+    const selectedDate = new Date(`${startDateInput.value}T00:00:00`);
+
+    const month = selectedDate
+        .toLocaleDateString(
+            "es-PE",
+            {
+                month: "long"
+            }
+        ).toUpperCase();
+
+    const year = selectedDate.getFullYear();
+
+    bulkModalLot.textContent = `Lote: ${month} ${year}`;
+
+
+    bulkModal.classList.add("active");
+
+    bulkModal.setAttribute(
+        "aria-hidden",
+        "false"
+    );
+
+    document.body.style.overflow = "hidden";
+}
+
+
+function closeBulkModal() {
+    bulkModal.classList.remove("active");
+
+    bulkModal.setAttribute(
+        "aria-hidden",
+        "true"
+    );
+
+    document.body.style.overflow = "";
+}
+
+
+bulkActionButton.addEventListener("click", openBulkModal);
+
+bulkCancelButton.addEventListener("click", closeBulkModal);
+
+bulkModal.addEventListener("click", event => {
+    if (event.target === bulkModal) {
+        closeBulkModal();
+    }
+});
+
+document.addEventListener("keydown", event => {
+    if (
+        event.key === "Escape" &&
+        bulkModal.classList.contains("active")
+    ) {
+        closeBulkModal();
+    }
+});
+
+bulkProcessButton.addEventListener(
+    "click",
+    processDocuments
+);
+
+async function processDocuments(){
+
+    bulkProcessButton.disabled = true;
+
+    try{
+        closeBulkModal();
+
+        showProgressModal();
+
+        await connectProgress(
+            processCompleted
+        );
+
+        const response = await fetch(
+            "/api/dashboard/documents",
+            {
+                method:"POST",
+                headers:{
+                    "Content-Type":"application/json"
+                },
+                body:JSON.stringify(
+                    synchronizedRequests
+                )
+            }
+        );
+
+        const data = await response.json();
+
+        if(!response.ok){
+
+            console.error(data);
+
+            disconnectProgress();
+
+            return;
+
+        }
+
+    }
+    catch(error){
+
+        console.error(error);
+
+        disconnectProgress();
+
+    }
+    finally{
+
+        bulkProcessButton.disabled = false;
+
+    }
+}
+
+function processCompleted(data){
+    hideProgressModal();
+    showSuccessModal(data);
+}
+
+function showProgressModal(){
+    document
+        .getElementById("progress-modal")
+        .classList.add("show");
+}
+
+function hideProgressModal(){
+    document
+        .getElementById("progress-modal")
+        .classList.remove("show");
+}
+
+function showSuccessModal(){
+    document
+        .getElementById("success-modal")
+        .classList.add("show");
+}
+
+const successCloseButton = document.getElementById("success-close-button");
+
+successCloseButton.addEventListener(
+    "click",
+    closeSuccessModal
+);
+
+function closeSuccessModal(){
+    hideSuccessModal();
+
+    hideProgressModal();
+
+    document.getElementById(
+        "progress-percent"
+    ).textContent = "0%";
+
+    document.getElementById(
+        "progress-bar"
+    ).style.width = "0%";
+
+    document.getElementById(
+        "progress-console"
+    ).innerHTML = "";
+}
+
+function hideSuccessModal(){
+    document
+        .getElementById("success-modal")
+        .classList.remove("show");
 }

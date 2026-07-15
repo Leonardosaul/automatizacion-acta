@@ -159,21 +159,27 @@ def extract_equipment(text: str | None) -> list[str]:
 
     return equipment_list
 
-
 def extract_codes(text: str) -> list[str]:
-    pattern = r"\b[A-Z]{2,}\s*\d{2,}\b"
+    pattern = r"\b[A-Z]{2,}\d{2,}\b"
 
-    codes = re.findall(pattern, text.upper())
+    return re.findall(
+        pattern,
+        text.upper()
+    )
 
-    return [
-        re.sub(
-            r"\s+",
-            " ",
-            code
-        ).strip()
-        for code in codes
-    ]
+def extract_inventory_text(text: str) -> str:
+    pattern = r"Inventario\s*:\s*(.*)"
 
+    match = re.search(
+        pattern,
+        text,
+        flags=re.IGNORECASE | re.DOTALL
+    )
+
+    if not match:
+        return ""
+
+    return match.group(1).strip()
 
 def get_status(customer: str | None, event: str | None, equip: str | None, code_equip: str | None) -> tuple[str, int]:
     information = [
@@ -187,7 +193,6 @@ def get_status(customer: str | None, event: str | None, equip: str | None, code_
         return "Completo", 1
 
     return "Incompleto", 0
-
 
 def process_tasklists(teamwork_data: dict) -> list[ProcessedResponse]:
     processed_requests: list[ProcessedResponse] = []
@@ -211,7 +216,9 @@ def process_tasklists(teamwork_data: dict) -> list[ProcessedResponse]:
 
         equipment = extract_equipment(request_text)
 
-        codes = extract_codes(description)
+        inventory_text = extract_inventory_text(description)
+
+        codes = extract_codes(inventory_text)
 
         if not equipment:
             status_name, status = get_status(

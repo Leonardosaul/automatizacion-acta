@@ -345,8 +345,254 @@ Dashboard | Teleticket
 
 </section>
 
+<section class="bulk-action-card">
+    <div class="bulk-action-info">
+        <span class="bulk-action-label">
+            ACCIÓN MASIVA
+        </span>
+
+        <p class="bulk-action-description">
+            <span id="pending-request-count">0</span>
+            solicitudes pendientes de completar
+        </p>
+    </div>
+
+    <button
+        type="button"
+        id="bulk-action-button"
+        class="bulk-action-button"
+        disabled
+    >
+        <i class="mdi mdi-lightning-bolt-outline"></i>
+
+        <span>
+            GENERAR DOCUMENTOS Y ENVIAR A SERIE MASIVAMENTE
+        </span>
+    </button>
+</section>
+
+<div
+    class="bulk-modal-overlay"
+    id="bulk-modal"
+    aria-hidden="true"
+>
+    <div
+        class="bulk-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="bulk-modal-title"
+    >
+        <div class="bulk-modal-header">
+            <div class="bulk-modal-icon">
+                <i class="mdi mdi-lightning-bolt-outline"></i>
+            </div>
+
+            <div class="bulk-modal-title-content">
+                <h2 id="bulk-modal-title">
+                    Confirmar Generación Masiva
+                </h2>
+
+                <span id="bulk-modal-lot">
+                    Lote: JUNIO 2026
+                </span>
+            </div>
+        </div>
+
+        <div class="bulk-modal-body">
+            <div class="bulk-modal-summary">
+                <div class="bulk-summary-row">
+                    <span>Total a procesar:</span>
+
+                    <strong id="bulk-total">
+                        0 actas
+                    </strong>
+                </div>
+
+                <div class="bulk-summary-row">
+                    <span>Actas listas:</span>
+
+                    <strong
+                        id="bulk-ready"
+                        class="bulk-summary-ready"
+                    >
+                        0
+                    </strong>
+                </div>
+
+                <div class="bulk-summary-row">
+                    <span>Pendientes:</span>
+
+                    <strong
+                        id="bulk-pending"
+                        class="bulk-summary-pending"
+                    >
+                        0
+                    </strong>
+                </div>
+            </div>
+
+            <p class="bulk-modal-description">
+                Se generarán y enviarán todos los documentos del lote
+                seleccionado. Esta acción procesará todas
+                las actas completas y disponibles.
+            </p>
+
+            <div class="bulk-modal-actions">
+                <button
+                    type="button"
+                    class="bulk-modal-cancel"
+                    id="bulk-cancel-button"
+                >
+                    Cancelar
+                </button>
+
+                <button
+                    type="button"
+                    class="bulk-modal-process"
+                    id="bulk-process-button"
+                >
+                    <i class="mdi mdi-play-outline"></i>
+
+                    Procesar Ahora
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div
+    class="bulk-modal-overlay"
+    id="progress-modal"
+    aria-hidden="true"
+>
+
+    <div class="progress-modal">
+
+        <div class="progress-modal-header">
+
+            <div class="progress-modal-icon">
+                <i class="mdi mdi-lightning-bolt-outline"></i>
+            </div>
+
+            <div>
+
+                <h2>
+                    Procesando Lote...
+                </h2>
+
+                <span>
+                    Generación masiva en progreso
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="progress-modal-body">
+
+            <div class="progress-title">
+
+                <span>
+                    PROGRESO DEL LOTE
+                </span>
+
+                <strong id="progress-percent">
+                    0%
+                </strong>
+
+            </div>
+
+            <div class="progress-bar-container">
+
+                <div
+                    id="progress-bar"
+                    class="progress-bar-fill"
+                ></div>
+
+            </div>
+
+            <div
+                id="progress-console"
+                class="progress-console"
+            ></div>
+
+            <p class="progress-footer">
+
+                No cierre esta ventana hasta que el proceso concluya.
+
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div
+    class="bulk-modal-overlay"
+    id="success-modal"
+    aria-hidden="true"
+>
+
+    <div class="success-modal">
+
+        <div class="success-modal-header">
+
+            <small>
+                TELETICKET
+            </small>
+
+            <h2>
+
+                Proceso Completado con Éxito
+
+            </h2>
+
+        </div>
+
+        <div class="success-modal-body">
+
+            <div class="success-icon">
+
+                <i class="mdi mdi-check-circle-outline"></i>
+
+            </div>
+
+            <div class="success-box">
+
+                <p>
+
+                    ✔ Los documentos fueron generados correctamente.
+
+                </p>
+
+                <p>
+
+                    ✔ Los archivos fueron enviados a Google Drive.
+
+                </p>
+
+            </div>
+
+            <button
+                type="button"
+                id="success-close-button"
+                class="success-close-button"
+            >
+
+                Volver al Dashboard
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
 {% endblock %}
 
 {% block js %}
+<script src="/static/js/progress.js"></script>
 <script src="/static/js/dashboard.js"></script>
 {% endblock %}
